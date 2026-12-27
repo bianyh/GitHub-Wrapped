@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta
+    name="description"
+    content="Design a shareable poster from your public GitHub repositories."
+  /><title>GitHub Wrapped</title
+  ><link rel="stylesheet" href="style.css" />
+  <main>
+    <header>
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 32 32"
+        stroke="currentColor"
+        fill="none"
+        stroke-width="2.6"
+      >
+        <path d="M4 6L10 26L16 10L22 26L28 6" /></svg
+      ><strong>GitHub Wrapped</strong><small> / &nbsp; Developer portrait</small
+      ><span class="grow"></span
+      ><a
+        class="mono"
+        href="https://github.com/bianyh/GitHub-Wrapped"
+        target="_blank"
+        rel="noreferrer"
+        >GitHub ↗</a
+      >
+    </header>
+    <div class="grid">
+      <canvas
+        id="poster"
+        width="1200"
+        height="1200"
+        style="border-radius: 18px"
+      ></canvas>
+      <aside style="align-self: center">
+        <div class="tag" id="mode">Demo portrait</div>
+        <h1>Your code,<br />in color.</h1>
+        <p>
+          Make a poster from up to 100 recently updated public repositories you
+          own.
+        </p>
+        <form id="form" style="margin: 25px 0">
+          <input
+            id="user"
+            placeholder="GitHub username"
+            required
+            pattern="[A-Za-z0-9-]{1,39}"
+            aria-label="Username"
+          /><button class="cta">Wrap ↗</button>
+        </form>
+        <div class="tag">Palette</div>
+        <div class="row" id="colors" style="margin: 12px 0 24px"></div>
+        <button style="width: 100%" id="download">Download PNG ↓</button>
+      </aside>
+    </div>
+    <footer>
+      <span role="status" id="notice"></span
+      ><span>Public GitHub API · v0.1.0</span>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</html>
