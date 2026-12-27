@@ -1,29 +1,68 @@
-# GitHub Wrapped
+<div align="center">
+  <a href="https://bianyh.github.io/GitHub-Wrapped/"><img width="56" height="56" src="assets/icon.svg" alt=""></a>
+  <h1>GitHub Wrapped</h1>
+  <p><strong>Make a personal GitHub yearbook with a poster, language mix and contribution calendar.</strong></p>
+  <p><a href="https://bianyh.github.io/GitHub-Wrapped/"><strong>▶ Try it in your browser</strong></a>　·　<a href="https://github.com/bianyh/GitHub-Wrapped/archive/refs/heads/main.zip">Download ZIP</a>　·　<a href="https://bianyh.github.io/AgentTown/gallery/">Project gallery</a>　·　<a href="README.zh-CN.md">简体中文</a></p>
+  <a href="https://bianyh.github.io/GitHub-Wrapped/"><img src="demo.gif" width="100%" alt="GitHub Wrapped · interactive demo with fictional data"></a>
+</div>
 
-Design a shareable poster from your public GitHub repositories.
+## Pick a profile. Pick a palette.
 
-![GitHub Wrapped screenshot with example data](preview.png)
+[Try a public profile](https://bianyh.github.io/GitHub-Wrapped/?user=octocat) or [browse a fictional yearbook](https://bianyh.github.io/GitHub-Wrapped/). No OAuth prompt or token field. Use **← →** to flip cards and **Space** for autoplay.
+
+- **Six palettes, three sizes.** Download a 1200 × 1200 square, a 1080 × 1920 story or a 1600 × 900 banner. Export one PNG or every card in a ZIP.
+- **Duo card.** Add a second public username to see common primary languages. Overlap is the size of the intersection divided by the size of the union. Unknown languages are excluded.
+- **Share.** Copy a caption, a public link or Markdown for your profile README. Upload the downloaded PNG next to your README using the original filename. Public links fetch fresh data. Local calendars never travel in a link.
+- **Check the numbers.** Inspect the ranked repository table, toggle forks, or select a creation year. A JSON download preserves the primary snapshot for offline use.
+
+## Add your real contribution year
+
+The browser reads public repository metadata without signing in. A separate helper can add the [GitHub contribution calendar](https://docs.github.com/en/graphql/reference/users#contributioncalendar) and yearly commit, issue, review and pull request counts. It uses a signed-in GitHub CLI on your computer.
+
+```sh
+node tools/year.cjs octocat 2025 > wrap.json
+```
+
+Replace the example with your username and year, then drop `wrap.json` into the page. The file contains public project metadata and daily contribution totals visible to the local GitHub CLI account. **Counts may reflect private activity.** Review the report before sharing. The helper never asks you to paste a token into the site.
+
+## How to read a card
+
+| Card | Data it uses |
+| --- | --- |
+| Overview and top projects | Star and fork counts **at capture time** for owned public projects. The year filter selects projects created in that year. |
+| Languages | One vote per repository using its GitHub primary language. Missing labels stay Unknown. |
+| Persona | A playful rule based on language diversity, star concentration and project count. See [report.js](report.js). |
+| Timeline | Projects created per year, or per month for the selected year. |
+| Public activity | Up to 100 recent public events, independent of the creation-year filter. |
+| Contribution year | Daily calendar supplied by the CLI. Streaks count consecutive active dates within that year. |
+
+Forked projects are excluded by default unless they are the only projects. Both paths cap the sample at 3,000 repositories ordered by update time. The browser marks a partial sample when it reaches the cap or runs out of anonymous API requests after a successful page. The portrait is generated locally from the selected handle and metrics.
 
 ## Run locally
 
-Download the [ZIP](https://github.com/bianyh/GitHub-Wrapped/archive/refs/heads/main.zip) and open `index.html` in a modern desktop browser. For a stable local origin and access to browser features that require localhost, run the following from the project folder.
+The demo needs no build, account or API key. For local use, download the ZIP above, extract it, and serve the project directory on its own port.
 
 ```sh
 python3 -m http.server 8082 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8082. No build, account or package installation required.
+Open [127.0.0.1:8082](http://127.0.0.1:8082/). Press **?** for help. Switch between English and Chinese in the header.
 
-## Design your card
 
-Enter a username, choose a color palette, then download a 1200 × 1200 PNG. The page fetches up to 100 recently updated public repositories owned by the account, then excludes forks. All numbers refer to this sample, not lifetime contributions or a particular year.
 
-Stars and forks are summed across the sample. Each repository contributes one vote to its GitHub primary language. Missing values count as Unknown. The three most common labels are shown. GitHub's anonymous API limits apply. No tokens or private data are required.
+## Tests and contributions
 
-## Development
+Use Node.js 22+ for the tests. The browser checks use Playwright Core with a local Chromium executable.
 
-Edit the plain HTML, CSS and JavaScript directly. Reload the page to test. The preview uses fictional demo data. Contributions with a reproducible example are welcome. Please remove personal information from examples and screenshots.
+```sh
+node --test tests/*.test.cjs
+npm install --no-save --package-lock=false playwright-core
+CHROME=/path/to/chromium node tests/browser.cjs
+```
+
+When reporting a bug, include a minimal example with fictional data, browser version and expected behavior. Please keep private files out of issues and pull requests.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) · Self-hosted fonts distributed via Fontsource · [jetbrains-mono](assets/jetbrains-mono-LICENSE.txt) · [space-grotesk](assets/space-grotesk-LICENSE.txt)
+\n[fflate 0.8.4](vendor/fflate-LICENSE.txt) · [Upstream source](https://github.com/101arrowz/fflate) · ZIP

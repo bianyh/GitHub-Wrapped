@@ -1,225 +1,336 @@
-:root {
-  --bg: #101312;
-  --a: #ccfd59;
-  --ink: #f2f3f5;
-}
-* {
-  box-sizing: border-box;
-}
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font:
-    15px/1.5 system-ui,
-    sans-serif;
-  --line: color-mix(in srgb, var(--ink) 15%, transparent);
-  --muted: color-mix(in srgb, var(--ink) 70%, var(--bg));
-  --panel: color-mix(in srgb, var(--ink) 4%, var(--bg));
+  background:
+    radial-gradient(circle at 8% 18%, #222a19 0, transparent 42%), var(--bg);
 }
-main {
+.wrap {
   max-width: 1320px;
-  margin: auto;
-  padding: 0 4vw 42px;
 }
-header,
-.row,
-.tools,
-footer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+.site {
+  margin-bottom: 44px;
 }
-header {
-  padding: 23px 0;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 32px;
-}
-header strong {
-  font-size: 21px;
-  letter-spacing: -1px;
-}
-header svg {
-  color: var(--a);
-}
-.grow {
-  flex: 1;
-}
-small,
-.mono,
-footer,
-.tag {
-  font:
-    12px/1.55 ui-monospace,
-    monospace;
-  color: var(--muted);
-}
-.tag {
-  text-transform: uppercase;
-  letter-spacing: 1.6px;
-  color: var(--a);
-  font-weight: 700;
-}
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-h1 {
-  font-size: clamp(28px, 4vw, 52px);
-  letter-spacing: -0.055em;
-  line-height: 1.15;
-  margin: 8px 0;
-}
-h2 {
-  letter-spacing: -0.035em;
-  font-size: 22px;
-}
-p {
-  color: var(--muted);
-}
-.tools {
-  margin-bottom: 24px;
-}
-.box {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 16px;
-  overflow: hidden;
-  min-width: 0;
-}
-.pad {
-  padding: 22px;
-}
-.grid {
+.studio {
   display: grid;
-  grid-template-columns: minmax(0, 2.4fr) minmax(280px, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.43fr) minmax(370px, 1fr);
+  gap: clamp(28px, 6vw, 110px);
+  align-items: center;
+  margin: 0 auto;
+  max-width: 1210px;
 }
-button,
-input,
-select,
-textarea,
-.button {
-  font: inherit;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--bg);
-  color: inherit;
-  padding: 10px 15px;
+.deck {
   min-width: 0;
+}
+.sheet {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #090b09;
+  border-radius: 22px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  box-shadow: 0 20px 70px #0003;
+}
+#poster {
   max-width: 100%;
-}
-input[type="range"] {
-  padding: 0;
-  accent-color: var(--a);
-}
-button,
-.button {
+  max-height: 100%;
+  position: absolute;
+  border-radius: 12px;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
 }
-button:hover,
-.button:hover,
-button.active {
-  border-color: var(--a);
-  color: var(--a);
-}
-.cta,
-.cta:hover {
-  background: var(--a);
-  color: var(--bg);
-  border-color: var(--a);
-}
-button:hover {
-  filter: brightness(1.1);
-}
-canvas {
+.strip {
   width: 100%;
-  display: block;
-}
-footer {
-  margin-top: 22px;
-  justify-content: space-between;
-}
-a {
-  color: inherit;
-}
-#notice {
-  color: var(--a);
-  overflow-wrap: anywhere;
-}
-.item {
-  border-bottom: 1px solid var(--line);
   padding: 14px 0;
-  overflow-wrap: anywhere;
 }
-.item:last-child {
+#steps {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+}
+#steps button {
   border: 0;
+  border-radius: 0;
+  background: transparent;
+  height: 32px;
+  flex: 1;
+  padding: 0;
 }
-.scroll {
-  max-height: 470px;
-  overflow: auto;
-  scrollbar-width: thin;
+#steps button:after {
+  content: "";
+  width: 100%;
+  height: 5px;
+  background: #52564e;
+  border-radius: 3px;
 }
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+#steps button.active:after {
+  background: var(--accent);
 }
-form {
+#steps button:hover:after {
+  background: #fff;
+}
+.settings {
+  min-width: 0;
+}
+.settings h1 {
+  font:
+    750 clamp(58px, 6.6vw, 103px)/0.96 Sans,
+    system-ui;
+  letter-spacing: -0.078em;
+  margin: 22px 0;
+}
+h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+:lang(zh) .settings h1 {
+  font-size: clamp(48px, 5.6vw, 80px);
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+}
+#form {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+  margin: 22px 0 5px;
 }
-form input {
+#form input {
   flex: 1;
-  min-width: 130px;
 }
-button:disabled {
-  opacity: 0.55;
+#form .cta {
+  padding: 12px 22px;
 }
-@media (max-width: 800px) {
-  .grid {
-    grid-template-columns: 1fr;
+.quick {
+  margin-bottom: 12px;
+  gap: 5px;
+}
+.quick .bare {
+  font-size: 13px;
+  padding: 8px 5px;
+}
+#reset {
+  margin-left: auto;
+}
+.controls {
+  margin: 24px 0 20px;
+}
+#colors {
+  margin: 17px 0 24px;
+  gap: 13px;
+}
+#colors button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 100%;
+}
+#colors button.active {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+#colors .mono {
+  font-size: 11px;
+}
+#fact {
+  margin-top: 15px;
+  min-height: 40px;
+  overflow-wrap: anywhere;
+}
+.actions button {
+  min-height: 46px;
+}
+.report {
+  margin: 12px auto 0;
+  max-width: 1210px;
+}
+.report p {
+  margin: 12px 0;
+  font-size: 14px;
+}
+#year {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+#metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 24px 0;
+}
+#metrics strong {
+  display: block;
+  font-size: 33px;
+  letter-spacing: -0.06em;
+  font-weight: 600;
+}
+#ranks {
+  max-height: 245px;
+}
+#ranks .project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25% minmax(95px, 15%);
+  gap: 16px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+#ranks .project:hover {
+  color: var(--accent);
+}
+#ranks .project small:last-child {
+  text-align: right;
+}
+#example {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+dialog textarea {
+  font:
+    13px/1.55 Mono,
+    monospace;
+  background: var(--bg);
+}
+@media (max-width: 990px) {
+  .studio {
+    gap: 4vw;
+    grid-template-columns: minmax(0, 1fr) minmax(345px, 0.8fr);
   }
-  header small {
+  .quick,
+  .actions {
+    gap: 6px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  .settings h1 {
+    font-size: 54px;
+  }
+  .controls {
+    margin: 14px 0;
+  }
+  .settings p {
+    font-size: 14px;
+  }
+  #colors {
+    margin: 13px 0 19px;
+  }
+}
+@media (max-width: 775px) {
+  .site {
+    margin-bottom: 22px;
+  }
+  .studio {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .settings,
+  .deck {
+    width: 100%;
+    max-width: 530px;
+  }
+  .settings {
+    display: contents;
+  }
+  .settings > .row:first-child {
+    order: -3;
+    width: 100%;
+    max-width: 530px;
+  }
+  #form {
+    order: -2;
+    width: 100%;
+    max-width: 530px;
+    margin: 15px auto;
+  }
+  .settings h1,
+  .settings > p,
+  .settings .divider {
     display: none;
   }
-  .pad {
-    padding: 16px;
+  .deck {
+    order: -1;
   }
-  header {
-    margin-bottom: 18px;
+  .strip {
+    padding: 6px 0 8px;
   }
-  main {
-    padding: 0 4vw 28px;
+  .quick,
+  .controls,
+  .actions,
+  #colors,
+  #fact {
+    max-width: 530px;
+    width: 100%;
+    margin: 6px auto;
   }
-  .tools {
-    gap: 8px;
+  #colors {
+    margin: 16px auto;
   }
-  header {
-    gap: 8px;
+  #colors button {
+    width: 29px;
+    height: 29px;
   }
-  header strong {
-    font-size: 18px;
+  .quick {
+    order: 3;
+  }
+  .report h2 {
+    flex-basis: 100%;
+  }
+  #metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #metrics strong {
+    font-size: 29px;
+  }
+  #ranks .project {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .report {
+    margin-top: 22px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  #shape {
+    max-width: 43%;
+  }
+  .actions button {
+    min-height: 40px;
   }
 }
-.grid {
-  grid-template-columns: 1.45fr 1fr;
-  gap: 7vw;
-  max-width: 1070px;
-  margin: auto;
-}
-h1 {
-  font-size: clamp(46px, 5vw, 80px);
-  line-height: 1;
-  margin: 14px 0 24px;
-}
-@media (max-width: 800px) {
-  .grid {
-    grid-template-columns: 1fr;
+@media (max-width: 390px) {
+  #colors {
+    gap: 10px;
+  }
+  .actions button,
+  .quick button {
+    font-size: 12px;
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .quick button {
+    padding-inline: 3px;
+  }
+  .actions button svg {
+    width: 14px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .controls select {
+    font-size: 13px;
+  }
+  #form button {
+    padding: 9px 12px;
+  }
+  .report label {
+    font-size: 13px;
+  }
+  #ranks .project small {
+    font-size: 10px;
+  }
+  .strip {
+    gap: 2px;
   }
 }

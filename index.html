@@ -1,66 +1,333 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><meta
-    name="description"
-    content="Design a shareable poster from your public GitHub repositories."
-  /><title>GitHub Wrapped</title
-  ><link rel="stylesheet" href="style.css" />
-  <main>
-    <header>
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
-        stroke="currentColor"
-        fill="none"
-        stroke-width="2.6"
-      >
-        <path d="M4 6L10 26L16 10L22 26L28 6" /></svg
-      ><strong>GitHub Wrapped</strong><small> / &nbsp; Developer portrait</small
-      ><span class="grow"></span
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>GitHub Wrapped · An open source yearbook</title>
+    <meta
+      name="description"
+      content="Explore your public repositories in a personal story and share a full-resolution poster. No login required."
+    />
+    <meta name="theme-color" content="#121412" />
+    <meta
+      property="og:title"
+      content="GitHub Wrapped · An open source yearbook"
+    />
+    <meta
+      property="og:description"
+      content="Explore your public repositories in a personal story and share a full-resolution poster. No login required."
+    />
+    <meta
+      property="og:image"
+      content="https://bianyh.github.io/GitHub-Wrapped/assets/cover.png"
+    />
+    <meta
+      property="og:url"
+      content="https://bianyh.github.io/GitHub-Wrapped/"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/icon.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" as="script" href="vendor/fflate.js" />
+    <link rel="preload" as="script" href="report.js" />
+    <link rel="preload" as="script" href="poster.js" />
+    <link rel="preload" as="script" href="api.js" />
+    <link rel="preload" as="script" href="app.js" />
+  </head>
+  <body style="--accent: #d4ff51; --bg: #121412" class="dark">
+    <a href="#main" class="skip" data-zh="跳到内容">Skip to content</a>
+    <header class="site wrap">
+      <div class="brand">
+        <img src="assets/icon.svg" width="33" height="33" alt="" />GitHub
+        Wrapped
+      </div>
+      <nav>
+        <a
+          href="https://bianyh.github.io/AgentTown/gallery/"
+          class="gallery"
+          target="_blank"
+          rel="noreferrer"
+          ><i data-icon="grid"></i><span data-zh="项目馆">Gallery</span></a
+        >
+        <button id="help" class="bare" aria-label="Help" title="Help · ?">
+          <i data-icon="help"></i>
+        </button>
+        <button class="bare" id="lang" aria-label="Change language">
+          中文
+        </button>
+        <a
+          class="source"
+          href="https://github.com/bianyh/GitHub-Wrapped"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="GitHub repository"
+          ><i data-icon="git"></i><span>GitHub</span><i data-icon="out"></i
+        ></a>
+      </nav>
+    </header>
+    <main class="wrap" id="main">
+      <section class="studio">
+        <div class="deck">
+          <div class="sheet">
+            <canvas
+              width="1200"
+              height="1200"
+              id="poster"
+              aria-label="Developer poster"
+            ></canvas>
+          </div>
+          <div class="row strip">
+            <button class="bare" id="prev" aria-label="Previous slide">
+              <i data-icon="left"></i>
+            </button>
+            <div class="grow" id="steps"></div>
+            <button class="bare" id="next" aria-label="Next slide">
+              <i data-icon="right"></i></button
+            ><button class="bare" id="play" aria-label="Auto play"></button>
+          </div>
+        </div>
+        <div class="settings">
+          <div class="row">
+            <div class="chip" id="mode"></div>
+            <small id="scope" class="grow clamp"></small>
+          </div>
+          <h1>
+            <span data-zh="一年的代码，">Your code,</span><br /><em
+              data-zh="你的颜色。"
+              >in color.</em
+            >
+          </h1>
+          <p
+            data-zh="输入用户名生成公开项目报告。想查看真实年度贡献，请导入本地生成的日历。"
+          >
+            Wrap a public profile in a set of shareable cards. Import a calendar
+            for a year of contributions.
+          </p>
+          <form id="form">
+            <input
+              id="user"
+              required
+              placeholder="GitHub username"
+              data-ph="GitHub 用户名"
+              maxlength="120"
+              aria-label="GitHub username"
+              autocapitalize="none"
+            /><button class="cta" id="go">
+              <span data-zh="生成">Wrap</span><i data-icon="arrow"></i>
+            </button>
+          </form>
+          <div class="row quick">
+            <button class="bare" id="import">
+              <i data-icon="upload"></i
+              ><span data-zh="年度日历">Annual report</span></button
+            ><button class="bare" id="compare">
+              <i data-icon="plus"></i
+              ><span data-zh="双人卡片">Duo card</span></button
+            ><button
+              class="bare"
+              id="reset"
+              aria-label="Reset demo"
+              title="Reset demo"
+            >
+              <i data-icon="reset"></i>
+            </button>
+          </div>
+          <div class="divider"></div>
+          <div class="row controls">
+            <select id="slide" aria-label="Slide" class="grow"></select
+            ><select id="shape" aria-label="Export size">
+              <option value="square" data-zh="方形 1:1">Square 1:1</option>
+              <option value="tall" data-zh="竖屏 9:16">Story 9:16</option>
+              <option value="wide" data-zh="横屏 16:9">Wide 16:9</option>
+            </select>
+          </div>
+          <div id="colors" class="row"></div>
+          <div class="row actions">
+            <button class="cta grow" id="png">
+              <i data-icon="download"></i
+              ><span data-zh="保存图片">Save PNG</span></button
+            ><button
+              id="zip"
+              title="Download all slides as a ZIP"
+              data-zh="整套 ZIP"
+            >
+              All as ZIP</button
+            ><button id="share">
+              <i data-icon="link"></i><span data-zh="分享">Share</span>
+            </button>
+          </div>
+          <div class="mono" id="fact" role="status"></div>
+        </div>
+      </section>
+      <section class="box pad report">
+        <div class="row">
+          <h2 class="grow" data-zh="数据说明">Behind the cards</h2>
+          <label
+            ><span data-zh="创建于">Created in</span>
+            <select id="year" aria-label="Creation year"></select></label
+          ><label
+            ><input type="checkbox" id="forks" /><span data-zh="包含派生项目">
+              Include forks</span
+            ></label
+          ><button id="json" class="mini">
+            <i data-icon="download"></i>JSON
+          </button>
+        </div>
+        <p id="method"></p>
+        <div id="metrics"></div>
+        <div class="scroll" id="ranks" tabindex="0"></div>
+      </section>
+      <dialog id="calendar">
+        <div class="row">
+          <h2 class="grow" data-zh="年度贡献报告">Annual contributions</h2>
+          <button class="bare" data-close aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div class="stack">
+          <p
+            data-zh="下载仓库，在本机已登录 GitHub CLI 的终端中运行这条命令。替换用户名与年份。页面不需要令牌。"
+          >
+            Download this project, sign in to GitHub CLI locally and run the
+            helper with a username and year. The page never needs a token.
+          </p>
+          <pre id="example"></pre>
+          <p
+            data-zh="日历包含你的 GitHub CLI 账号可见的贡献总数，可能含私有活动计数。公开项目统计为快照当天的数值。"
+          >
+            The calendar includes contribution totals visible to your CLI
+            account, which may include private activity counts. Repository
+            metrics reflect the snapshot date.
+          </p>
+          <button class="cta" id="pick" data-zh="打开 JSON">Choose JSON</button
+          ><input hidden id="file" type="file" accept=".json" />
+        </div>
+      </dialog>
+      <dialog id="duo">
+        <div class="row">
+          <h2 class="grow" data-zh="两个人，一张卡片">
+            Two profiles, one card
+          </h2>
+          <button class="bare" data-close aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <form class="stack" id="duoForm">
+          <p
+            data-zh="对比公开项目的主要语言。重合度等于共有语言数除以全部不同语言数，不包含未知语言。"
+          >
+            Compare primary languages across public projects. Overlap is shared
+            languages divided by distinct languages in either collection,
+            excluding Unknown.
+          </p>
+          <input
+            required
+            placeholder="GitHub username"
+            data-ph="GitHub 用户名"
+            aria-label="Second username"
+            id="other"
+          />
+          <button class="cta" id="duoGo" data-zh="对比">Compare</button>
+          <small id="duoStatus"></small>
+        </form>
+      </dialog>
+      <dialog id="sharing">
+        <div class="row">
+          <h2 class="grow" data-zh="分享卡片">Share a card</h2>
+          <button class="bare" data-close aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div class="stack">
+          <p
+            data-zh="可复制图片说明，或把 PNG 提交到 GitHub 个人主页仓库，再插入 Markdown。"
+          >
+            Copy a caption, or add the downloaded PNG to your GitHub profile
+            repository and paste the Markdown below.
+          </p>
+          <textarea
+            rows="3"
+            aria-label="Caption"
+            readonly
+            id="caption"
+          ></textarea>
+          <textarea
+            rows="3"
+            aria-label="Markdown"
+            readonly
+            id="markdown"
+          ></textarea>
+          <div class="row">
+            <button class="cta" id="copy" data-zh="复制说明">Copy text</button
+            ><button id="copyMd" data-zh="复制 Markdown">Copy Markdown</button
+            ><button id="copyLink" data-zh="复制链接">Copy link</button>
+          </div>
+          <small id="shareTip"></small>
+        </div>
+      </dialog>
+    </main>
+
+    <footer class="wrap row">
+      <span class="grow" id="notice" role="status"></span
       ><a
-        class="mono"
-        href="https://github.com/bianyh/GitHub-Wrapped"
         target="_blank"
         rel="noreferrer"
-        >GitHub ↗</a
-      >
-    </header>
-    <div class="grid">
-      <canvas
-        id="poster"
-        width="1200"
-        height="1200"
-        style="border-radius: 18px"
-      ></canvas>
-      <aside style="align-self: center">
-        <div class="tag" id="mode">Demo portrait</div>
-        <h1>Your code,<br />in color.</h1>
-        <p>
-          Make a poster from up to 100 recently updated public repositories you
-          own.
-        </p>
-        <form id="form" style="margin: 25px 0">
-          <input
-            id="user"
-            placeholder="GitHub username"
-            required
-            pattern="[A-Za-z0-9-]{1,39}"
-            aria-label="Username"
-          /><button class="cta">Wrap ↗</button>
-        </form>
-        <div class="tag">Palette</div>
-        <div class="row" id="colors" style="margin: 12px 0 24px"></div>
-        <button style="width: 100%" id="download">Download PNG ↓</button>
-      </aside>
-    </div>
-    <footer>
-      <span role="status" id="notice"></span
-      ><span>Public GitHub API · v0.1.0</span>
+        href="https://github.com/bianyh/GitHub-Wrapped#readme"
+        data-zh="使用指南"
+        >Guide</a
+      ><a
+        href="https://github.com/bianyh/GitHub-Wrapped/issues"
+        target="_blank"
+        rel="noreferrer"
+        data-zh="反馈"
+        >Feedback</a
+      ><span>v1.0</span>
     </footer>
-  </main>
-  <script src="app.js"></script>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="guide">
+      <div class="row">
+        <h2 class="grow" data-zh="快速上手">Quick guide</h2>
+        <button class="bare" data-close aria-label="Close">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="guide-content"></div>
+      <a
+        class="more"
+        href="https://github.com/bianyh/GitHub-Wrapped#readme"
+        target="_blank"
+        rel="noreferrer"
+        data-zh="完整文档 ↗"
+        >Full documentation ↗</a
+      >
+    </dialog>
+    <div
+      id="loading"
+      role="status"
+      style="
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px;
+        background: var(--panel);
+        border-radius: 12px;
+        box-shadow: 0 5px 30px #0003;
+        z-index: 101;
+      "
+    >
+      <span data-zh="加载中 · ">Loading… · </span
+      ><a style="color: var(--accent)" href="" data-zh="重试">Retry</a>
+    </div>
+    <script
+      src="ui.js"
+      data-files="vendor/fflate.js report.js poster.js api.js app.js"
+    ></script>
+  </body>
 </html>
