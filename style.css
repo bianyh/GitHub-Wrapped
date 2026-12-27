@@ -353,3 +353,59 @@ dialog textarea {
 .gif-export button {
   width: 100%;
 }
+#changes {
+  border: 1px solid var(--line);
+  background: var(--raise);
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+#changes summary {
+  font-weight: 650;
+  line-height: 1.65;
+  font-size: 14px;
+}
+#changeList {
+  width: 100%;
+  border-collapse: collapse;
+  font:
+    13px/1.6 Mono,
+    monospace;
+  text-align: right;
+}
+#changeList :is(th, td) {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+}
+#changeList th:first-child {
+  text-align: left;
+}
+#changeList tfoot {
+  font-weight: bold;
+  color: var(--accent);
+}
+#changeList tr:hover {
+  background: var(--panel);
+}
+#example {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 500px) {
+  #changes {
+    padding: 12px;
+  }
+  #changeList {
+    font-size: 11px;
+  }
+  #changeList :is(th, td) {
+    padding: 6px 4px;
+  }
+}
+#svgPreview {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shareChoices {
+  justify-self: start;
+}

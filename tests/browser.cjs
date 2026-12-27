@@ -63,16 +63,41 @@ check(async (p, download) => {
   assert.equal(png.readUInt32BE(20), 1920);
   await p.selectOption("#shape", "wide");
   const photos = unzipSync(await download("#zip"));
-  assert.equal(Object.keys(photos).length, 6);
+  assert.equal(Object.keys(photos).length, 7);
   assert.ok(Object.keys(photos).every((name) => name.endsWith("wide.png")));
   await p.click("#share");
+  await p.click("#svgChoice");
+  // Layout-sized SVGs in WebKit report the displayed dimensions.
+  // Check the responsive preview and also decode the original outside layout.
+  assert.deepEqual(
+    await p.locator("#svgPreview").evaluate(async (img) => {
+      await img.decode();
+      const rect = img.getBoundingClientRect(),
+        full = new Image();
+      full.src = img.src;
+      await full.decode();
+      return [
+        Math.abs(rect.width / rect.height - 960 / 356) < 0.01,
+        full.naturalWidth,
+        full.naturalHeight,
+      ];
+    }),
+    [true, 960, 356],
+  );
+  assert.match(await p.inputValue("#markdown"), /wrapped\.svg/);
+  const panel = (await download("#saveSvg")).toString();
+  assert.match(panel, /^<svg [^>]*viewBox="0 0 960 356"/);
+  assert.match(panel, /orbit-dev/);
+  assert.doesNotMatch(panel, /<script|href=/);
+  await p.click("#pngChoice");
+  assert.match(await p.inputValue("#markdown"), /calendar-wide\.png/);
   p.setDefaultTimeout(35000);
   const gif = await download("#gif");
   assert.equal(gif.subarray(0, 6).toString(), "GIF89a");
   assert.equal(gif.readUInt16LE(6), 800);
   assert.equal(gif.readUInt16LE(8), 450);
   assert.ok(gif.length > 2000);
-  require("./check-gif.cjs")(gif, { frames: 6, milliseconds: 12600 });
+  require("./check-gif.cjs")(gif, { frames: 7, milliseconds: 14700 });
   if (process.env.GIF_FILE)
     require("node:fs").writeFileSync(process.env.GIF_FILE, gif);
   p.setDefaultTimeout(12000);
@@ -89,6 +114,38 @@ check(async (p, download) => {
   await p.click("#share");
   assert.equal(await p.locator("#copyLink").isVisible(), false);
   await p.keyboard.press("Escape");
+  const earlier = {
+    ...fake,
+    asOf: "2025-01-02",
+    calendar: { year: 2024, days: [{ date: "2024-01-01", count: 4 }] },
+  };
+  const recent = {
+    ...fake,
+    asOf: "2026-01-02",
+    calendar: { year: 2025, days: [{ date: "2025-01-01", count: 7 }] },
+  };
+  await p.setInputFiles("#file", [
+    file("2025.json", JSON.stringify(recent)),
+    file("2024.json", JSON.stringify(earlier)),
+  ]);
+  await p.waitForSelector('#fact:has-text("+75%")');
+  assert.equal(await p.inputValue("#slide"), "delta");
+  await p.click("#yearSummary");
+  assert.match(await p.innerText("#changeList tfoot"), /\+3/);
+  await p.click("#share");
+  assert.equal(await p.isVisible("#copyLink"), false);
+  assert.doesNotMatch(
+    (await p.inputValue("#caption")).split("\n").at(-1),
+    /clover/,
+  );
+  await p.keyboard.press("Escape");
+  p.once("dialog", (d) => d.accept());
+  const snapshot = JSON.parse((await download("#json")).toString());
+  assert.equal(snapshot.previous.calendar.year, 2024);
+  assert.equal(snapshot.calendar.year, 2025);
+  await p.setInputFiles("#file", file("pair.json", JSON.stringify(snapshot)));
+  await p.waitForSelector('#fact:has-text("+75%")');
+
   if (!process.env.REAL_GITHUB) {
     await p.route("https://api.github.com/**", (r) => {
       const activity = r.request().url().includes("events");

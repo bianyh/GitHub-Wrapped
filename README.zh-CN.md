@@ -27,6 +27,34 @@ node tools/year.cjs octocat 2025 > wrap.json
 
 替换用户名和年份，把 `wrap.json` 拖进页面。文件包含公开项目元数据，以及本机 GitHub CLI 账号可见的每日贡献总量，**可能包括私有活动的计数**。分享前请自行检查。无需将令牌粘贴到网页。
 
+## 两年同期对比
+
+[查看跨年示例](https://bianyh.github.io/GitHub-Wrapped/?lang=zh&tour=years)。可同时拖入同一账号的两份年度报告，顺序不限。也可直接生成一份包含两年日历的报告。
+
+```sh
+node tools/year.cjs octocat 2025 --compare 2024 > wrap.json
+```
+
+对比从 1 月 1 日开始，到两份日历都有连续记录的最后一个月日为止。未结束的年份不计抓取当天。两份日历都进入三月后，闰年的 2 月 29 日也计入。基期为零时只显示绝对变化。展开**数据说明**下的月度表可核对总数。作品集卡片使用较新年份报告所附的项目快照，年度贡献只来自日历。
+
+## 给 GitHub 个人主页加一张概览图
+
+打开**分享 → 主页 SVG**，下载 `wrapped.svg`，复制 Markdown，并将 SVG 与个人主页 README 放在同一目录。图片只包含静态文字和图形。有贡献日历时会显示日历，否则显示项目创建时间分布。
+
+[![虚构账号的主页 SVG 示例](assets/profile.svg)](https://bianyh.github.io/GitHub-Wrapped/?lang=zh&tour=years)
+
+也可以用已下载的报告离线生成。
+
+```sh
+node tools/profile.cjs wrap.json --theme ink --lang zh > wrapped.svg
+```
+
+```md
+![GitHub Wrapped](./wrapped.svg)
+```
+
+配色可选 `lime`、`ink`、`cobalt`、`blush`、`print` 和 `lagoon`。`--year 2025` 按创建年份筛选仓库，`--forks` 包含派生项目。需要更新时重新生成图片即可。原始 JSON 请自行保管。
+
 ## 如何解读卡片
 
 | 卡片 | 统计范围 |

@@ -27,6 +27,34 @@ node tools/year.cjs octocat 2025 > wrap.json
 
 Replace the example with your username and year, then drop `wrap.json` into the page. The file contains public project metadata and daily contribution totals visible to the local GitHub CLI account. **Counts may reflect private activity.** Review the report before sharing. The helper never asks you to paste a token into the site.
 
+## Compare two years
+
+[Explore the comparison](https://bianyh.github.io/GitHub-Wrapped/?tour=years). Drop two annual files from the same account together, in either order, or collect both calendars in one file.
+
+```sh
+node tools/year.cjs octocat 2025 --compare 2024 > wrap.json
+```
+
+The chart compares daily contributions from January 1 up to the last continuous month and day available in both calendars. An in-progress year excludes its capture day. February 29 counts in leap years when both calendars extend into March. When the baseline is zero, the card shows an absolute change only. Open the monthly table under **Behind the cards** to check the totals. All portfolio cards use the repository snapshot attached to the more recent year. Stars are never used to estimate annual contributions.
+
+## Add a panel to your GitHub profile
+
+Under **Share → Profile SVG**, download `wrapped.svg` and copy the generated Markdown. Keep the SVG beside your profile README. It contains static text and shapes. The panel shows the calendar when available, otherwise it shows when your projects began.
+
+[![Example profile SVG with a fictional contribution calendar](assets/profile.svg)](https://bianyh.github.io/GitHub-Wrapped/?tour=years)
+
+Generate the same format offline using a downloaded report.
+
+```sh
+node tools/profile.cjs wrap.json --theme ink > wrapped.svg
+```
+
+```md
+![GitHub Wrapped](./wrapped.svg)
+```
+
+Choose `lime`, `ink`, `cobalt`, `blush`, `print` or `lagoon`. Use `--lang zh` for Chinese, `--year 2025` to filter projects by creation year, or `--forks` to include forked projects. Regenerate the file when you want a fresh snapshot. Keep the raw JSON private.
+
 ## How to read a card
 
 | Card | Data it uses |

@@ -61,7 +61,8 @@ const Report = (() => {
         throw Error("Invalid calendar.");
       const days = new Map();
       for (const d of cal.days) {
-        const day = date(d.date);
+        const day = date(d?.date);
+        if (typeof d?.date !== "string" || !d.date.startsWith(day)) continue;
         if (day.startsWith(year + "-"))
           days.set(day, count(d.contributionCount ?? d.count));
       }
@@ -76,7 +77,17 @@ const Report = (() => {
         prs: count(cal.prs),
       };
     }
-    if (input.events) {
+    if (input.previous) {
+      const { calendar, login, asOf } = input.previous;
+      const older = normalize({ calendar, login, asOf, repos: [] });
+      compareYears(snapshot, older);
+      snapshot.previous = {
+        calendar: older.calendar,
+        login: older.login,
+        asOf: older.asOf,
+      };
+    }
+    if (Array.isArray(input.events)) {
       snapshot.events = input.events
         .slice(0, 100)
         .map((e) => ({
@@ -113,6 +124,93 @@ const Report = (() => {
     }
     return { ...calendar, total, active, longest, best, months };
   }
+  function comparisonError(code, message) {
+    const error = Error(message);
+    error.code = code;
+    throw error;
+  }
+  function compareYears(recent, earlier) {
+    for (const report of [recent, earlier])
+      if (!report?.calendar)
+        comparisonError(
+          "noCalendar",
+          "Choose two annual reports with calendars.",
+        );
+    if (recent.login.toLowerCase() !== earlier.login.toLowerCase())
+      comparisonError("account", "Select reports for the same account.");
+    if (recent.calendar.year <= earlier.calendar.year)
+      comparisonError(
+        "years",
+        "Select two different years with the older calendar as the baseline.",
+      );
+    // Only compare continuous data from Jan 1. Exclude the capture date itself
+    // for in-progress years, as the day could still be accumulating activity.
+    const through = ({ calendar, asOf }) => {
+      const cap = Date.parse(asOf),
+        start = Date.UTC(calendar.year, 0, 1);
+      let last = "";
+      for (let i = 0; i < calendar.days.length; i++) {
+        const current = calendar.days[i];
+        const time = Date.parse(current.date);
+        if (time !== start + i * 864e5 || time >= cap) break;
+        last = current.date.slice(5);
+      }
+      return last;
+    };
+    let end = [through(recent), through(earlier)].sort()[0];
+    if (!end)
+      comparisonError(
+        "incomplete",
+        "Two continuous calendars starting January 1 are required.",
+      );
+    if (
+      end === "02-29" &&
+      [recent, earlier].some(
+        (r) => !r.calendar.days.some((d) => d.date.endsWith("-02-29")),
+      )
+    )
+      end = "02-28";
+    function summarize({ calendar }) {
+      const days = calendar.days.filter((d) => d.date.slice(5) <= end);
+      const { total, active, longest, months } = activity({ days });
+      return {
+        year: calendar.year,
+        total,
+        active,
+        longest,
+        months,
+        days: days.length,
+      };
+    }
+    const now = summarize(recent),
+      then = summarize(earlier);
+    const change = now.total - then.total;
+    return {
+      now,
+      then,
+      through: end,
+      change,
+      percent: then.total
+        ? Math.round((1000 * change) / then.total) / 10
+        : null,
+    };
+  }
+  function pair(one, two) {
+    const order = [one, two].sort(
+      (a, b) => (b.calendar?.year || 0) - (a.calendar?.year || 0),
+    );
+    const [newer, older] = order;
+    compareYears(newer, older);
+    return normalize({
+      ...newer,
+      previous: {
+        login: older.login,
+        calendar: older.calendar,
+        asOf: older.asOf,
+      },
+    });
+  }
+
   function analyze(snapshot, options = {}) {
     const { year = "", forks = false } = options;
     const repos = snapshot.repos.filter(
@@ -178,6 +276,8 @@ const Report = (() => {
       truncated: snapshot.truncated,
       asOf: snapshot.asOf,
       calendar: snapshot.calendar && activity(snapshot.calendar),
+      comparison:
+        snapshot.previous && compareYears(snapshot, snapshot.previous),
       events: ranked(snapshot.events || [], "type"),
       eventCount: snapshot.events?.length || 0,
     };
@@ -192,6 +292,16 @@ const Report = (() => {
       overlap: combined ? Math.round((shared.length / combined) * 100) : null,
     };
   }
-  return { FORMAT, handle, normalize, ranked, activity, analyze, compare };
+  return {
+    FORMAT,
+    handle,
+    normalize,
+    ranked,
+    activity,
+    analyze,
+    compare,
+    compareYears,
+    pair,
+  };
 })();
 if (typeof module !== "undefined") module.exports = Report;

@@ -2,7 +2,7 @@
 // Only public repository metadata and aggregate calendar counts are selected.
 const { execFileSync } = require("node:child_process");
 const Report = require("../report.js");
-const query = `query Year($login:String!, $from:DateTime!, $to:DateTime!, $after:String, $first:Boolean!) {
+const query = `query Year($login:String!, $from:DateTime!, $to:DateTime!, $after:String, $first:Boolean!, $includeRepositories:Boolean!) {
  user(login:$login) {
   login
   contributionsCollection(from:$from, to:$to) @include(if:$first) {
@@ -12,7 +12,7 @@ const query = `query Year($login:String!, $from:DateTime!, $to:DateTime!, $after
    totalPullRequestReviewContributions
    contributionCalendar { weeks { contributionDays { date contributionCount } } }
   }
-  repositories(first:100,privacy:PUBLIC,ownerAffiliations:[OWNER],after:$after,orderBy:{field:UPDATED_AT,direction:DESC}) {
+  repositories(first:100,privacy:PUBLIC,ownerAffiliations:[OWNER],after:$after,orderBy:{field:UPDATED_AT,direction:DESC}) @include(if:$includeRepositories) {
    nodes { name isFork forkCount stargazerCount primaryLanguage { name } createdAt }
    pageInfo { hasNextPage endCursor }
   }
@@ -29,6 +29,7 @@ function collect(
         maxBuffer: 4e6,
       }),
     ),
+  includeRepositories = true,
 ) {
   const login = Report.handle(input),
     year = Number(calendarYear);
@@ -46,6 +47,7 @@ function collect(
       from: year + "-01-01T00:00:00Z",
       to: year + "-12-31T23:59:59Z",
       first: page === 0,
+      includeRepositories,
       after,
     };
     const response = request({ query, variables });
@@ -64,6 +66,7 @@ function collect(
         days: c.contributionCalendar.weeks.flatMap((w) => w.contributionDays),
       };
     }
+    if (!includeRepositories) break;
     snapshot.repos.push(...user.repositories.nodes);
     snapshot.truncated = user.repositories.pageInfo.hasNextPage;
     if (!snapshot.truncated) break;
@@ -71,16 +74,28 @@ function collect(
   }
   return Report.normalize(snapshot);
 }
+function collectPair(login, year, previous, request) {
+  if (!Number.isInteger(+previous) || +previous < 2008 || +previous >= +year)
+    throw Error("Choose an earlier calendar year for --compare.");
+  const primary = collect(login, year, request);
+  const baseline = collect(login, previous, request, false);
+  return Report.pair(primary, baseline);
+}
 if (require.main === module) {
   try {
-    if (!process.argv[2])
-      throw Error("Usage: node tools/year.cjs USER YEAR > wrap.json");
-    process.stdout.write(
-      JSON.stringify(collect(process.argv[2], process.argv[3])) + "\n",
-    );
+    const args = process.argv.slice(2);
+    const [login, year, option, previous] = args;
+    if (args.length !== 2 && (args.length !== 4 || option !== "--compare"))
+      throw Error(
+        "Usage: node tools/year.cjs USER YEAR [--compare PREVIOUS_YEAR] > wrap.json",
+      );
+    const data = option
+      ? collectPair(login, year, previous)
+      : collect(login, year);
+    process.stdout.write(JSON.stringify(data) + "\n");
   } catch (err) {
     console.error(err.message);
     process.exitCode = 1;
   }
 }
-module.exports = { collect };
+module.exports = { collect, collectPair };

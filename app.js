@@ -5,6 +5,7 @@ const slideNames = {
   timeline: t("Project timeline", "项目时间线"),
   projects: t("Top projects", "热门项目"),
   calendar: t("Contribution year", "贡献日历"),
+  delta: t("Year comparison", "跨年对比"),
   events: t("Public activity", "公开活动"),
   duo: t("Duo card", "双人卡片"),
 };
@@ -73,6 +74,20 @@ function demo() {
     login: "orbit-dev",
     repos,
     asOf: "2026-10-04",
+    previous: {
+      login: "orbit-dev",
+      asOf: "2025-01-02",
+      calendar: {
+        year: 2024,
+        days: Array.from({ length: 366 }, (_, i) => ({
+          date: new Date(Date.UTC(2024, 0, i + 1)).toISOString(),
+          count:
+            i % 4 === 1 || i % 8 === 3
+              ? 0
+              : Math.floor((1 + Math.cos(i / 12)) * 2.4 + (i % 5)),
+        })),
+      },
+    },
     calendar: {
       year: 2025,
       days,
@@ -103,8 +118,8 @@ function describe() {
   const prefix =
     (mode === "demo" ? t("Demo · ", "示例 · ") : "") + "@" + a.login + " — ";
   const total = t(
-    `${fmt(a.stars)} current stars across ${a.total} public repositories`,
-    `${a.total} 个公开项目目前共 ${fmt(a.stars)} 个 Star`,
+    `${fmt(a.stars)} stars at capture across ${a.total} public repositories`,
+    `${a.total} 个公开项目的快照共 ${fmt(a.stars)} 个 Star`,
   );
   const coverage = a.year
     ? t(" created in " + a.year, "（创建于 " + a.year + " 年）")
@@ -118,6 +133,29 @@ function describe() {
         t(entry[2], entry[3]) +
         coverage
       );
+    case "delta": {
+      const { now, then, through, change, percent } = a.comparison;
+      return (
+        prefix +
+        then.year +
+        " → " +
+        now.year +
+        " · 01-01 — " +
+        through +
+        " · " +
+        fmt(then.total) +
+        " → " +
+        fmt(now.total) +
+        t(" contributions", " 次贡献") +
+        " (" +
+        (change > 0 ? "+" : "") +
+        fmt(change) +
+        (percent == null
+          ? ""
+          : ", " + (percent > 0 ? "+" : "") + fmt(percent) + "%") +
+        ")."
+      );
+    }
     case "calendar":
       return (
         prefix +
@@ -280,6 +318,36 @@ function refresh() {
         "当前没有匹配项目，请尝试包含派生项目或切换年份。",
       ) +
       "</p>";
+  const comparison = report.comparison;
+  $("changes").hidden = !comparison;
+  if (comparison) {
+    const { now, then, through } = comparison;
+    $("yearSummary").textContent =
+      then.year +
+      " → " +
+      now.year +
+      " · " +
+      t("Monthly contributions", "每月贡献") +
+      " · 01-01 — " +
+      through;
+    $("yearNote").textContent = t(
+      "Only continuous calendar dates from January 1 through " +
+        through +
+        " are compared. The capture day is excluded for a year in progress. A leap year can include one more day.",
+      "只比较从 01-01 至 " +
+        through +
+        " 两年都有连续记录的日期。未结束的年份不计入抓取当天。闰年可能多一天。",
+    );
+    const months = now.months.slice(0, Number(through.slice(0, 2)));
+    const signed = (n) => (n > 0 ? "+" : "") + fmt(n);
+    $("changeList").innerHTML =
+      `<thead><tr><th scope="col">${t("Month", "月份")}</th><th scope="col">${then.year}</th><th scope="col">${now.year}</th><th scope="col">${t("Change", "变化")}</th></tr></thead>
+      <tbody>${months.map((value, i) => `<tr><th scope="row">${String(i + 1).padStart(2, "0")}</th><td>${fmt(then.months[i])}</td><td>${fmt(value)}</td><td>${signed(value - then.months[i])}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><th scope="row">${t("Total", "合计")}</th><td>${fmt(then.total)}</td><td>${fmt(now.total)}</td><td>${signed(now.total - then.total)}</td></tr></tfoot>`;
+  } else {
+    $("changeList").textContent = "";
+    $("changes").open = false;
+  }
   $("json").disabled = mode === "demo";
   draw(true);
 }
@@ -492,6 +560,8 @@ $("import").onclick = () => {
     (mode === "demo" ? "octocat" : primary.login) +
     " " +
     (new Date().getUTCFullYear() - 1) +
+    " --compare " +
+    (new Date().getUTCFullYear() - 2) +
     " > wrap.json";
   $("calendar").showModal();
 };
@@ -504,29 +574,47 @@ async function read(files) {
   const serial = ++generation;
   controller?.abort();
   try {
-    if (files.length !== 1 || files[0].size > 5e6)
+    if (files.length > 2 || files.some((f) => f.size > 5e6))
       throw Error(
         t(
-          "Choose a single report up to 5 MB.",
-          "请选择单个不超过 5 MB 的报告。",
+          "Choose one or two reports up to 5 MB each.",
+          "请选择一到两份报告，每份不超过 5 MB。",
         ),
       );
-    const raw = JSON.parse(await files[0].text());
-    if (raw.format !== Report.FORMAT)
-      throw Error(
-        t(
-          "Choose a GitHub Wrapped JSON report.",
-          "请选择 GitHub Wrapped 生成的 JSON 报告。",
-        ),
-      );
-    const next = Report.normalize(raw);
+    const input = await Promise.all(
+      files.map(async (file) => {
+        const raw = JSON.parse(await file.text());
+        if (raw?.format !== Report.FORMAT)
+          throw Error(
+            t(
+              "Choose a GitHub Wrapped JSON report.",
+              "请选择 GitHub Wrapped 生成的 JSON 报告。",
+            ),
+          );
+        return Report.normalize(raw);
+      }),
+    );
+    const next = input.length === 2 ? Report.pair(...input) : input[0];
     if (serial === generation)
-      select(next, "import", next.calendar ? "calendar" : "cover");
+      select(
+        next,
+        "import",
+        next.previous ? "delta" : next.calendar ? "calendar" : "cover",
+      );
   } catch (err) {
+    if (serial !== generation) return;
+    const errors = {
+      noCalendar: "请提供两份含贡献日历的年度报告。",
+      account: "请选择同一账号的两份年度报告。",
+      years: "请使用不同年份，较早年份作为基期。",
+      incomplete: "对比要求两年都从 1 月 1 日开始有连续的日历记录。",
+    };
     toast(
       err instanceof SyntaxError
         ? t("Invalid report JSON.", "报告格式错误。")
-        : err.message,
+        : zh && errors[err.code]
+          ? errors[err.code]
+          : err.message,
     );
   }
 }
@@ -534,7 +622,10 @@ $("file").onchange = (e) => {
   read([...e.target.files]);
   e.target.value = "";
 };
-fileDrop(t("Drop a Wrapped report", "放下 Wrapped 报告"), read);
+fileDrop(
+  t("Drop one report or two years", "放下一份报告或两个年份的报告"),
+  read,
+);
 
 function imageBlob(target) {
   return new Promise((resolve, reject) =>
@@ -613,8 +704,43 @@ function publicLink() {
     });
   return u.href;
 }
-$("share").onclick = () => {
-  pause();
+let profileUrl = null,
+  profileFile = null;
+function clearProfile() {
+  if (profileUrl) URL.revokeObjectURL(profileUrl);
+  profileUrl = profileFile = null;
+  $("svgPreview").removeAttribute("src");
+}
+function sharing(profile) {
+  clearProfile();
+  $("svgChoice").setAttribute("aria-pressed", profile);
+  $("pngChoice").setAttribute("aria-pressed", !profile);
+  $("pngHelp").hidden =
+    $("caption").hidden =
+    $("gif").hidden =
+    $("copy").hidden =
+      profile;
+  $("svgHelp").hidden = $("svgPreview").hidden = $("saveSvg").hidden = !profile;
+  if (profile) {
+    profileFile = new Blob([Profile.svg(report, options())], {
+      type: "image/svg+xml;charset=utf-8",
+    });
+    profileUrl = URL.createObjectURL(profileFile);
+    $("svgPreview").src = profileUrl;
+    $("copyLink").hidden = true;
+    $("markdown").value = `![GitHub Wrapped · @${report.login}](./wrapped.svg)`;
+    $("shareTip").textContent = report.calendar
+      ? t(
+          "Your panel shows calendar counts, which can include private activity. Review before publishing.",
+          "图中显示贡献日历，可能包括非公开活动的数量。请在发布前核对。",
+        )
+      : t(
+          "The SVG is a snapshot. Generate a new file to update it.",
+          "SVG 展示快照，更新时请重新生成。",
+        );
+    return;
+  }
+
   const url = publicLink();
   const caption = describe();
   $("caption").value = caption + "\n" + url;
@@ -637,6 +763,16 @@ $("share").onclick = () => {
         "This card is local. The link opens the studio without your data.",
         "这张卡片保留在本机。链接只会打开工作台。",
       );
+}
+$("sharing").onclose = clearProfile;
+$("saveSvg").onclick = () => {
+  if (profileFile) save(profileFile, "wrapped.svg");
+};
+$("svgChoice").onclick = () => sharing(true);
+$("pngChoice").onclick = () => sharing(false);
+$("share").onclick = () => {
+  pause();
+  sharing(false);
   $("sharing").showModal();
 };
 $("copy").onclick = () => copyText($("caption").value);
@@ -674,7 +810,7 @@ guide(
     ),
   ],
 );
-select(demo(), "demo");
+select(demo(), "demo", params.get("tour") === "years" ? "delta" : "cover");
 document.fonts.ready.then(() => draw());
 if (params.get("user")) load(params.get("user"), false, true);
 

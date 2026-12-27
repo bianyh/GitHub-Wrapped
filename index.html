@@ -37,6 +37,7 @@
     <link rel="preload" as="script" href="vendor/fflate.js" />
     <link rel="preload" as="script" href="report.js" />
     <link rel="preload" as="script" href="poster.js" />
+    <link rel="preload" as="script" href="profile.js" />
     <link rel="preload" as="script" href="api.js" />
     <link rel="preload" as="script" href="app.js" />
     <link rel="preload" as="script" href="vendor/gifenc.js" />
@@ -182,6 +183,13 @@
           </button>
         </div>
         <p id="method"></p>
+        <details id="changes" hidden>
+          <summary id="yearSummary"></summary>
+          <p id="yearNote"></p>
+          <div class="scroll">
+            <table id="changeList" aria-labelledby="yearSummary"></table>
+          </div>
+        </details>
         <div id="metrics"></div>
         <div class="scroll" id="ranks" tabindex="0"></div>
       </section>
@@ -201,6 +209,12 @@
           </p>
           <pre id="example"></pre>
           <p
+            data-zh="对比两个年份可用 --compare，或同时选择同一个账号的两份年度报告。只需要一年的日历时可去掉 --compare 和后面的年份。"
+          >
+            Use --compare for two years or select two annual files for the same
+            account. Omit --compare and its year to get a single calendar.
+          </p>
+          <p
             data-zh="日历包含你的 GitHub CLI 账号可见的贡献总数，可能含私有活动计数。公开项目统计为快照当天的数值。"
           >
             The calendar includes contribution totals visible to your CLI
@@ -208,7 +222,7 @@
             metrics reflect the snapshot date.
           </p>
           <button class="cta" id="pick" data-zh="打开 JSON">Choose JSON</button
-          ><input hidden id="file" type="file" accept=".json" />
+          ><input hidden id="file" type="file" multiple accept=".json" />
         </div>
       </dialog>
       <dialog id="duo">
@@ -247,7 +261,31 @@
           </button>
         </div>
         <div class="stack">
+          <div class="segment shareChoices">
+            <button id="pngChoice" aria-pressed="true" data-zh="卡片与 GIF">
+              Cards &amp; GIF
+            </button>
+            <button id="svgChoice" aria-pressed="false" data-zh="主页 SVG">
+              Profile SVG
+            </button>
+          </div>
           <p
+            id="svgHelp"
+            hidden
+            data-zh="将 wrapped.svg 放在个人资料仓库的 README 旁，粘贴下方 Markdown 即可。此图片是主账号的静态概览。"
+          >
+            Save wrapped.svg next to your profile README, then paste the
+            Markdown below. This static overview uses your primary profile.
+          </p>
+          <img
+            id="svgPreview"
+            hidden
+            alt="GitHub Wrapped profile preview"
+            width="960"
+            height="356"
+          />
+          <p
+            id="pngHelp"
             data-zh="可复制图片说明，或把 PNG 提交到 GitHub 个人主页仓库，再插入 Markdown。"
           >
             Copy a caption, or add the downloaded PNG to your GitHub profile
@@ -266,6 +304,9 @@
             id="markdown"
           ></textarea>
           <div class="row">
+            <button class="cta" id="saveSvg" hidden data-zh="保存 SVG">
+              Save SVG
+            </button>
             <button class="cta" id="copy" data-zh="复制说明">Copy text</button
             ><button id="copyMd" data-zh="复制 Markdown">Copy Markdown</button
             ><button id="copyLink" data-zh="复制链接">Copy link</button>
@@ -333,7 +374,7 @@
     </div>
     <script
       src="ui.js"
-      data-files="vendor/fflate.js report.js poster.js api.js vendor/gifenc.js gif.js app.js"
+      data-files="vendor/fflate.js report.js poster.js profile.js api.js vendor/gifenc.js gif.js app.js"
     ></script>
   </body>
 </html>

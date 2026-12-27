@@ -49,6 +49,7 @@ const Poster = (() => {
   function slides(a, b) {
     const list = ["cover", "persona", "languages", "timeline", "projects"];
     if (a.calendar) list.push("calendar");
+    if (a.comparison) list.push("delta");
     if (a.eventCount) list.push("events");
     if (b) list.push("duo");
     return list;
@@ -79,6 +80,7 @@ const Poster = (() => {
       timeline: t("Timeline", "时间线"),
       projects: t("Top projects", "热门项目"),
       calendar: t("Contributions", "贡献日历"),
+      delta: t("Year comparison", "跨年对比"),
       events: t("Recent events", "近期动态"),
       duo: t("In common", "共同点"),
     };
@@ -241,7 +243,7 @@ const Poster = (() => {
     if (slide === "cover") {
       heading("@" + a.login);
       text(fmt(a.stars), 48, 523, 191, 528);
-      mono(t("STARS NOW", "当前 STAR"), 64, 582, 31);
+      mono(t("STARS AT CAPTURE", "快照 STAR"), 64, 582, 31);
       text(fmt(a.total) + " " + t("repos", "个项目"), 61, 715, 65, 520);
       text(fmt(a.forkCount) + " " + t("forks", "次派生"), 61, 791, 65, 520);
       flower(868, 548, 286);
@@ -329,6 +331,59 @@ const Poster = (() => {
       metric(64, 970, cal.prs, "PRs");
       metric(424, 970, cal.reviews, t("REVIEWS", "审查"));
       metric(784, 970, cal.issues, "ISSUES");
+    } else if (slide === "delta") {
+      const { now, then, through, change, percent } = a.comparison;
+      heading(then.year + " → " + now.year);
+      mono(
+        t("CONTRIBUTIONS", "贡献次数") + "   /   01-01 — " + through,
+        64,
+        330,
+        30,
+      );
+      const value = (change > 0 ? "+" : "") + fmt(change);
+      text(value, 54, 490, 145, 665);
+      const rate =
+        percent == null
+          ? t("NO BASELINE", "基期为零")
+          : (percent > 0 ? "+" : "") + fmt(percent) + "%";
+      text(rate, 1136, 482, 75, 400, ink, "Sans", 700, "right");
+      const peak = Math.max(1, ...now.months, ...then.months);
+      const bw = 1072 / 12;
+      for (let i = 0; i < 12; i++) {
+        const x = 64 + bw * i;
+        mono(
+          String(i + 1).padStart(2, "0"),
+          x + 34,
+          810,
+          25,
+          70,
+          ink,
+          "center",
+        );
+        if (i >= +through.slice(0, 2)) {
+          rect(x + 3, 759, 62, 3, ink + "38");
+          continue;
+        }
+        for (const [j, period] of [then, now].entries()) {
+          const height = Math.max(4, (period.months[i] / peak) * 211);
+          rect(x + 3 + j * 33, 763 - height, 29, height, j ? accent : ink);
+        }
+      }
+      const columns = [
+        t("YEAR", "年份"),
+        t("TOTAL", "贡献总计"),
+        t("ACTIVE DAYS", "活跃天数"),
+        t("TOP STREAK", "最长连续"),
+      ];
+      const coords = [64, 325, 630, 925];
+      columns.forEach((label, i) => mono(label, coords[i], 879, 24, 211));
+      for (const [i, s] of [then, now].entries()) {
+        const y = 945 + i * 79;
+        rect(64, y - 33, 31, 31, i ? accent : ink);
+        text(s.year, 115, y, 44, 190);
+        for (const [j, val] of [s.total, s.active, s.longest].entries())
+          text(fmt(val), coords[j + 1], y, 44, 210);
+      }
     } else if (slide === "events") {
       heading(t("Public activity", "公开动态"));
       rows(a.events.map(([s, n]) => [s.replace(/Event$/, ""), n]));
@@ -354,11 +409,13 @@ const Poster = (() => {
     }
     rect(64, 1081, 1072, 3, ink);
     const footer =
-      slide === "calendar"
-        ? a.calendar.year + " / " + t("GITHUB CALENDAR", "贡献日历")
-        : slide === "events"
-          ? t("LATEST EVENTS", "近期动态") + " / " + a.eventCount
-          : scope;
+      slide === "delta"
+        ? t("MATCHED CALENDAR DATES", "同期贡献日历")
+        : slide === "calendar"
+          ? a.calendar.year + " / " + t("GITHUB CALENDAR", "贡献日历")
+          : slide === "events"
+            ? t("LATEST EVENTS", "近期动态") + " / " + a.eventCount
+            : scope;
     mono(slide === "cover" ? a.asOf : "@" + a.login, 64, 1146, 26, 405);
     mono(footer, 1136, 1146, 24, 640, ink, "right");
     c.restore();
@@ -366,3 +423,4 @@ const Poster = (() => {
   }
   return { paint, palettes, slides, personas };
 })();
+if (typeof module !== "undefined") module.exports = Poster;
