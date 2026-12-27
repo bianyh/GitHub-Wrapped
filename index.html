@@ -39,6 +39,8 @@
     <link rel="preload" as="script" href="poster.js" />
     <link rel="preload" as="script" href="api.js" />
     <link rel="preload" as="script" href="app.js" />
+    <link rel="preload" as="script" href="vendor/gifenc.js" />
+    <link rel="preload" as="script" href="gif.js" />
   </head>
   <body style="--accent: #d4ff51; --bg: #121412" class="dark">
     <a href="#main" class="skip" data-zh="跳到内容">Skip to content</a>
@@ -268,6 +270,10 @@
             ><button id="copyMd" data-zh="复制 Markdown">Copy Markdown</button
             ><button id="copyLink" data-zh="复制链接">Copy link</button>
           </div>
+          <button id="gif">
+            <i data-icon="film"></i
+            ><span data-zh="导出全部卡片为 GIF">Save animated deck as GIF</span>
+          </button>
           <small id="shareTip"></small>
         </div>
       </dialog>
@@ -327,7 +333,7 @@
     </div>
     <script
       src="ui.js"
-      data-files="vendor/fflate.js report.js poster.js api.js app.js"
+      data-files="vendor/fflate.js report.js poster.js api.js vendor/gifenc.js gif.js app.js"
     ></script>
   </body>
 </html>

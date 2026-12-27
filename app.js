@@ -677,3 +677,32 @@ guide(
 select(demo(), "demo");
 document.fonts.ready.then(() => draw());
 if (params.get("user")) load(params.get("user"), false, true);
+
+$("gif").onclick = async () => {
+  pause();
+  $("sharing").close();
+  const deck = [...slides],
+    a = report,
+    b = second,
+    settings = { ...options(), phase: 0 };
+  const sheet = document.createElement("canvas");
+  const [width, height] =
+    settings.shape === "wide"
+      ? [800, 450]
+      : settings.shape === "tall"
+        ? [450, 800]
+        : [680, 680];
+  await animatedGif({
+    width,
+    height,
+    frames: deck.length,
+    delay: 2100,
+    filename: a.login + "-wrapped.gif",
+    paint(stage, index) {
+      Poster.paint(sheet, a, b, { ...settings, slide: deck[index] });
+      const c = stage.getContext("2d");
+      c.imageSmoothingQuality = "high";
+      c.drawImage(sheet, 0, 0, width, height);
+    },
+  });
+};

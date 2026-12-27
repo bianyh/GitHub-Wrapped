@@ -15,6 +15,8 @@
 - **分享。** 复制说明、公开链接或主页 README 的 Markdown。将下载的 PNG 保持原名放在 README 旁。公开链接会获取最新数据，本地日历不随链接传输。
 - **核对数字。** 下方列表显示仓库排名。可选择创建年份、是否包含派生项目，也可保存主账号的数据快照。
 
+选择**分享 → 导出全部卡片为 GIF**，即可把整套卡片作为一张动图放到 README。当前日历和双人卡片也会包含在内，请先确认展示内容。
+
 ## 添加真实年度贡献日历
 
 网页无需登录即可读取公开项目。若想加入 [GitHub 贡献日历](https://docs.github.com/en/graphql/reference/users#contributioncalendar) 及年度提交、Issue、审查和 PR 统计，可使用本地已登录的 GitHub CLI。
@@ -48,11 +50,9 @@ python3 -m http.server 8082 --bind 127.0.0.1
 
 访问 [127.0.0.1:8082](http://127.0.0.1:8082/?lang=zh). 按 **?** 查看帮助，顶部可以切换中英文。
 
-
-
 ## 测试与贡献
 
-测试需要 Node.js 22 或更新版本。浏览器测试使用 Playwright Core 和本机的 Chromium。
+测试需要 Node.js 22 或更新版本。浏览器测试使用 Playwright Core，默认选择 Chromium。可设置 `BROWSER=firefox` 或 `BROWSER=webkit` 选择其他内核，用 `BROWSER_PATH` 指向对应的 Playwright 浏览器。
 
 ```sh
 node --test tests/*.test.cjs
@@ -66,3 +66,5 @@ CHROME=/path/to/chromium node tests/browser.cjs
 
 [MIT](LICENSE) · 通过 Fontsource 获取的本地字体 · [jetbrains-mono](assets/jetbrains-mono-LICENSE.txt) · [space-grotesk](assets/space-grotesk-LICENSE.txt)
 \n[fflate 0.8.4](vendor/fflate-LICENSE.txt) · [Upstream source](https://github.com/101arrowz/fflate) · ZIP
+
+[gifenc 1.0.3](vendor/gifenc-LICENSE.txt) · [Source](https://github.com/mattdesl/gifenc)

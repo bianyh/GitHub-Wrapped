@@ -1,15 +1,20 @@
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
-const { chromium } = require("playwright-core");
+const engine = process.env.BROWSER || "chromium";
+if (!["chromium", "firefox", "webkit"].includes(engine))
+  throw Error("Unknown BROWSER");
+const driver = require("playwright-core")[engine];
 const file = (name, raw) => ({
   name,
   mimeType: "text/plain",
   buffer: Buffer.from(raw),
 });
 async function check(run) {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME || undefined,
+  const browser = await driver.launch({
+    executablePath:
+      process.env.BROWSER_PATH ||
+      (engine === "chromium" ? process.env.CHROME : undefined),
   });
   try {
     const p = await browser.newPage({
@@ -17,7 +22,7 @@ async function check(run) {
       locale: "en-US",
     });
     const errors = [];
-    p.setDefaultTimeout(6000);
+    p.setDefaultTimeout(15000);
     p.on("pageerror", (err) => errors.push(String(err)));
     const url =
       process.env.TEST_URL ||
@@ -41,7 +46,7 @@ async function check(run) {
       );
     }
     assert.deepEqual(errors, []);
-    console.log("Browser checks passed");
+    console.log(engine + " browser checks passed");
   } finally {
     await browser.close();
   }
@@ -60,6 +65,17 @@ check(async (p, download) => {
   const photos = unzipSync(await download("#zip"));
   assert.equal(Object.keys(photos).length, 6);
   assert.ok(Object.keys(photos).every((name) => name.endsWith("wide.png")));
+  await p.click("#share");
+  p.setDefaultTimeout(35000);
+  const gif = await download("#gif");
+  assert.equal(gif.subarray(0, 6).toString(), "GIF89a");
+  assert.equal(gif.readUInt16LE(6), 800);
+  assert.equal(gif.readUInt16LE(8), 450);
+  assert.ok(gif.length > 2000);
+  require("./check-gif.cjs")(gif, { frames: 6, milliseconds: 12600 });
+  if (process.env.GIF_FILE)
+    require("node:fs").writeFileSync(process.env.GIF_FILE, gif);
+  p.setDefaultTimeout(12000);
   const fake = {
     format: "github-wrapped/v1",
     login: "clover",

@@ -15,6 +15,8 @@
 - **Share.** Copy a caption, a public link or Markdown for your profile README. Upload the downloaded PNG next to your README using the original filename. Public links fetch fresh data. Local calendars never travel in a link.
 - **Check the numbers.** Inspect the ranked repository table, toggle forks, or select a creation year. A JSON download preserves the primary snapshot for offline use.
 
+Choose **Share → Save animated deck as GIF** to export all current cards in one loop for a README. The GIF includes the active calendar or duo card when present, so check the visible data first.
+
 ## Add your real contribution year
 
 The browser reads public repository metadata without signing in. A separate helper can add the [GitHub contribution calendar](https://docs.github.com/en/graphql/reference/users#contributioncalendar) and yearly commit, issue, review and pull request counts. It uses a signed-in GitHub CLI on your computer.
@@ -48,11 +50,9 @@ python3 -m http.server 8082 --bind 127.0.0.1
 
 Open [127.0.0.1:8082](http://127.0.0.1:8082/). Press **?** for help. Switch between English and Chinese in the header.
 
-
-
 ## Tests and contributions
 
-Use Node.js 22+ for the tests. The browser checks use Playwright Core with a local Chromium executable.
+Use Node.js 22+ for the tests. The browser checks use Playwright Core. The default engine is Chromium. Set `BROWSER=firefox` or `BROWSER=webkit` for another Playwright engine and `BROWSER_PATH` to specify a matching binary.
 
 ```sh
 node --test tests/*.test.cjs
@@ -66,3 +66,5 @@ When reporting a bug, include a minimal example with fictional data, browser ver
 
 [MIT](LICENSE) · Self-hosted fonts distributed via Fontsource · [jetbrains-mono](assets/jetbrains-mono-LICENSE.txt) · [space-grotesk](assets/space-grotesk-LICENSE.txt)
 \n[fflate 0.8.4](vendor/fflate-LICENSE.txt) · [Upstream source](https://github.com/101arrowz/fflate) · ZIP
+
+[gifenc 1.0.3](vendor/gifenc-LICENSE.txt) · [Source](https://github.com/mattdesl/gifenc)
